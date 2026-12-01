@@ -1,0 +1,161 @@
+import Foundation
+import RFC_6750
+import Testing
+
+enum `ReadmeVerification Tests` {}
+
+extension `ReadmeVerification Tests` {
+    @Suite
+    struct `README Verification` {
+        @Suite struct Unit {}
+        @Suite struct `Edge Case` {}
+        @Suite struct Integration {}
+    }
+}
+
+extension `ReadmeVerification Tests`.`README Verification`.Unit {
+    @Test
+    func `README Line 47-56: Creating Bearer Tokens`() throws {
+
+        let bearer = try IETF.RFC.`6750`.Bearer(token: "mF_9.B5f-4.1JqM")
+
+        let headerValue = bearer.authorizationHeaderValue()
+
+        #expect(headerValue == "Bearer mF_9.B5f-4.1JqM")
+    }
+
+    @Test
+    func `README Line 60-73: Parsing Bearer Tokens from Requests`() throws {
+
+        let authHeader = "Bearer mF_9.B5f-4.1JqM"
+        let bearer = try IETF.RFC.`6750`.Bearer.parse(from: authHeader)
+        #expect(bearer.token == "mF_9.B5f-4.1JqM")
+
+        let formParams = ["access_token": "mF_9.B5f-4.1JqM"]
+        let bearerFromForm = try IETF.RFC.`6750`.Bearer.parse(fromFormParameters: formParams)
+        #expect(bearerFromForm.token == "mF_9.B5f-4.1JqM")
+
+        let queryItems = [IETF.RFC.`6750`.QueryItem(name: "access_token", value: "mF_9.B5f-4.1JqM")]
+        let bearerFromQuery = try IETF.RFC.`6750`.Bearer.parse(fromQueryItems: queryItems)
+        #expect(bearerFromQuery.token == "mF_9.B5f-4.1JqM")
+    }
+
+    @Test
+    func `README Line 77-89: Generating WWW-Authenticate Challenges`() throws {
+
+        let challenge = IETF.RFC.`6750`.Bearer.Challenge(
+            realm: "example",
+            scope: "read write",
+            error: .invalidToken,
+            errorDescription: "The access token expired"
+        )
+
+        let headerValue = challenge.wwwAuthenticateHeaderValue()
+
+        #expect(headerValue.contains("Bearer"))
+        #expect(headerValue.contains("realm=\"example\""))
+        #expect(headerValue.contains("scope=\"read write\""))
+        #expect(headerValue.contains("error=\"invalid_token\""))
+        #expect(headerValue.contains("error_description=\"The access token expired\""))
+    }
+
+    @Test
+    func `README Line 93-99: Parsing WWW-Authenticate Challenges`() throws {
+        let wwwAuth = "Bearer, realm=\"example\", error=\"invalid_token\""
+        let challenge = try IETF.RFC.`6750`.Bearer.Challenge.parse(from: wwwAuth)
+
+        #expect(challenge.realm == "example")
+        #expect(challenge.error == .invalidToken)
+    }
+
+    @Test
+    func `README Line 103-122: Error Handling`() throws {
+
+        #expect(throws: IETF.RFC.`6750`.Bearer.Error.self) {
+            try IETF.RFC.`6750`.Bearer(token: "")
+        }
+
+        #expect(throws: IETF.RFC.`6750`.Bearer.Error.self) {
+            try IETF.RFC.`6750`.Bearer.parse(from: "Invalid header")
+        }
+
+        let error = IETF.RFC.`6750`.Bearer.Error.insufficientScope("Requires admin access")
+        #expect(error.errorCode == .insufficientScope)
+        #expect(error.description.contains("Insufficient scope"))
+        #expect(error.description.contains("Requires admin access"))
+    }
+
+    @Test
+    func `README Line 128-133: Bearer Token Type`() throws {
+        let bearer = try IETF.RFC.`6750`.Bearer(token: "test_token")
+        #expect(bearer.token == "test_token")
+
+        let encoder = JSONEncoder()
+        let data = try encoder.encode(bearer)
+        let decoder = JSONDecoder()
+        let decoded = try decoder.decode(IETF.RFC.`6750`.Bearer.self, from: data)
+        #expect(decoded.token == bearer.token)
+
+        let set: Set<IETF.RFC.`6750`.Bearer> = [bearer]
+        #expect(set.contains(bearer))
+    }
+
+    @Test
+    func `README Line 137-147: Transmission Methods`() throws {
+        let bearer = try IETF.RFC.`6750`.Bearer(token: "test_token")
+
+        let authHeader = bearer.authorizationHeaderValue()
+        #expect(authHeader == "Bearer test_token")
+
+        let formParam = bearer.formParameter()
+        #expect(formParam.name == "access_token")
+        #expect(formParam.value == "test_token")
+
+        let queryParam = bearer.queryParameter()
+        #expect(queryParam.name == "access_token")
+        #expect(queryParam.value == "test_token")
+    }
+
+    @Test
+    func `README Line 151-161: Challenge Type`() throws {
+        let challenge = IETF.RFC.`6750`.Bearer.Challenge(
+            realm: "test",
+            scope: "read",
+            error: .insufficientScope,
+            errorDescription: "Not enough privileges"
+        )
+
+        let header = challenge.wwwAuthenticateHeaderValue()
+        #expect(header.contains("Bearer"))
+
+        let parsed = try IETF.RFC.`6750`.Bearer.Challenge.parse(from: header)
+        #expect(parsed.realm == "test")
+        #expect(parsed.scope == "read")
+        #expect(parsed.error == .insufficientScope)
+    }
+
+    @Test
+    func `README Line 165-171: Error Codes`() throws {
+        #expect(IETF.RFC.`6750`.Bearer.ErrorCode.invalidRequest.rawValue == "invalid_request")
+        #expect(IETF.RFC.`6750`.Bearer.ErrorCode.invalidToken.rawValue == "invalid_token")
+        #expect(IETF.RFC.`6750`.Bearer.ErrorCode.insufficientScope.rawValue == "insufficient_scope")
+
+        let allCases = IETF.RFC.`6750`.Bearer.ErrorCode.allCases
+        #expect(allCases.count == 3)
+    }
+
+    @Test
+    func `README Line 175-184: Error Type`() throws {
+        let invalidRequest = IETF.RFC.`6750`.Bearer.Error.invalidRequest("test")
+        #expect(invalidRequest.errorCode == .invalidRequest)
+        #expect(invalidRequest.description.contains("Invalid request"))
+
+        let invalidToken = IETF.RFC.`6750`.Bearer.Error.invalidToken("test")
+        #expect(invalidToken.errorCode == .invalidToken)
+        #expect(invalidToken.description.contains("Invalid token"))
+
+        let insufficientScope = IETF.RFC.`6750`.Bearer.Error.insufficientScope("test")
+        #expect(insufficientScope.errorCode == .insufficientScope)
+        #expect(insufficientScope.description.contains("Insufficient scope"))
+    }
+}
