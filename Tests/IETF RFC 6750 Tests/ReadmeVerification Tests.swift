@@ -1,5 +1,5 @@
 import Foundation
-import RFC_6750
+import IETF_RFC_6750
 import Testing
 
 enum `ReadmeVerification Tests` {}

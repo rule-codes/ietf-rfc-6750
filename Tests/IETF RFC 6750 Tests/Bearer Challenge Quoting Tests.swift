@@ -1,6 +1,6 @@
 import Testing
 
-@testable import RFC_6750
+@testable import IETF_RFC_6750
 
 enum `Bearer Challenge Quoting Tests` {}
 

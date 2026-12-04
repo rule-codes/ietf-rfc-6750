@@ -33,9 +33,8 @@ extension IETF.RFC.`6750`.Bearer.Challenge {
             components.append("scope=\(Self.quoted(scope))")
         }
 
-        if let error {
-
-            components.append("error=\(Self.quoted(error.rawValue))")
+        if let errorCode = error {
+            components.append("error=\(Self.quoted(errorCode.rawValue))")
         }
 
         if let errorDescription {
