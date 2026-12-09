@@ -1,6 +1,6 @@
 # ietf-rfc-6750
 
-Use this package when you send or accept OAuth 2.0 bearer tokens over HTTP: building or reading the `Authorization` header, the `access_token` form or query parameter, and the `WWW-Authenticate` challenge a resource server returns. Start from `IETF.RFC.`6750`.Bearer` for the token and `IETF.RFC.`6750`.Bearer.Challenge` for the challenge. Use `IETF.RFC.`6750`.Bearer.B64Token` when you need the token checked against the RFC's b64token grammar. For Basic credentials, use swift-rfc-7617.
+Use this package when you send or accept OAuth 2.0 bearer tokens over HTTP: building or reading the `Authorization` header, the `access_token` form or query parameter, and the `WWW-Authenticate` challenge a resource server returns. Start from `IETF.RFC.`6750`.Bearer` for the token and `IETF.RFC.`6750`.Bearer.Challenge` for the challenge. Use `IETF.RFC.`6750`.Bearer.B64Token` when you need the token checked against the RFC's b64token grammar. For Basic credentials, use ietf-rfc-7617.
 
 ## Laws
 
