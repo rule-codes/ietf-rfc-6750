@@ -1,6 +1,6 @@
 extension IETF.RFC.`6750` {
 
-    public struct QueryItem: Sendable, Equatable, Hashable {
+    @frozen public struct QueryItem: Sendable, Equatable, Hashable {
 
         public let name: String
 

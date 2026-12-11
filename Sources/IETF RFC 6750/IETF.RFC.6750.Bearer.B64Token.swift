@@ -1,6 +1,6 @@
 extension IETF.RFC.`6750`.Bearer {
 
-    public struct B64Token: Hashable, Sendable {
+    @frozen public struct B64Token: Hashable, Sendable {
 
         public let rawValue: String
 

@@ -1,6 +1,6 @@
 extension IETF.RFC.`6750`.Bearer {
 
-    public enum Error: Swift::Error, Sendable, Equatable {
+    @frozen public enum Error: Swift::Error, Sendable, Equatable {
         case invalidRequest(String)
         case invalidToken(String)
         case insufficientScope(String)

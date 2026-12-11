@@ -1,6 +1,6 @@
 extension IETF.RFC.`6750`.Bearer {
 
-    public struct Challenge: Hashable, Sendable {
+    @frozen public struct Challenge: Hashable, Sendable {
         public let realm: String?
         public let scope: String?
         public let error: ErrorCode?
