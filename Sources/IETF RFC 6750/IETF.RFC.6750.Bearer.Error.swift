@@ -24,15 +24,25 @@ extension IETF.RFC.`6750`.Bearer.Error {
 
 extension IETF.RFC.`6750`.Bearer.Error: CustomStringConvertible {
     public var description: String {
+        let label: String
+        let message: String
         switch self {
-        case .invalidRequest(let message):
-            return "Invalid request: \(message)"
+        case .invalidRequest(let text):
+            label = "Invalid request: "
+            message = text
 
-        case .invalidToken(let message):
-            return "Invalid token: \(message)"
+        case .invalidToken(let text):
+            label = "Invalid token: "
+            message = text
 
-        case .insufficientScope(let message):
-            return "Insufficient scope: \(message)"
+        case .insufficientScope(let text):
+            label = "Insufficient scope: "
+            message = text
         }
+        var result = ""
+        result.reserveCapacity(label.utf8.count + message.utf8.count)
+        result += label
+        result += message
+        return result
     }
 }
