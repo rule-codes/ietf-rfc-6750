@@ -5,17 +5,20 @@ extension IETF.RFC.`6750`.Bearer {
         public let scope: String?
         public let error: ErrorCode?
         public let errorDescription: String?
+        public let parameters: [String: String]
 
         public init(
             realm: String? = nil,
             scope: String? = nil,
             error: ErrorCode? = nil,
-            errorDescription: String? = nil
+            errorDescription: String? = nil,
+            parameters: [String: String] = [:]
         ) {
             self.realm = realm
             self.scope = scope
             self.error = error
             self.errorDescription = errorDescription
+            self.parameters = parameters
         }
     }
 }
@@ -41,6 +44,10 @@ extension IETF.RFC.`6750`.Bearer.Challenge {
             components.append("error_description=\(Self.quoted(errorDescription))")
         }
 
+        for name in parameters.keys.sorted() {
+            components.append("\(name)=\(Self.quoted(parameters[name] ?? ""))")
+        }
+
         return components.isEmpty ? "Bearer" : "Bearer " + components.joined(separator: ", ")
     }
 
@@ -60,6 +67,7 @@ extension IETF.RFC.`6750`.Bearer.Challenge {
         var scope: String?
         var error: IETF.RFC.`6750`.Bearer.ErrorCode?
         var errorDescription: String?
+        var other: [String: String] = [:]
 
         if !parameters.isEmpty {
             let pBytes = Array(parameters.utf8)
@@ -100,6 +108,11 @@ extension IETF.RFC.`6750`.Bearer.Challenge {
                         from: trimmedComponent,
                         parameter: "error_description"
                     )
+                } else if let equals = trimmedComponent.firstIndex(of: "=") {
+                    let name = String(trimmedComponent[..<equals]).lowercased()
+                    if let value = extractQuotedValue(from: trimmedComponent, parameter: String(trimmedComponent[..<equals])) {
+                        other[name] = value
+                    }
                 }
             }
         }
@@ -108,7 +121,8 @@ extension IETF.RFC.`6750`.Bearer.Challenge {
             realm: realm,
             scope: scope,
             error: error,
-            errorDescription: errorDescription
+            errorDescription: errorDescription,
+            parameters: other
         )
     }
 

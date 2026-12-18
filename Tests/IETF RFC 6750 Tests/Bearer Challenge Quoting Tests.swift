@@ -19,6 +19,15 @@ extension `Bearer Challenge Quoting Tests` {
         }
 
         @Test
+        func `an unknown auth-param is kept by its name`() throws {
+            let header = #"Bearer error_description="see x=\"1\"", Custom_Param="v""#
+            let parsed = try IETF.RFC.`6750`.Bearer.Challenge.parse(from: header)
+
+            #expect(parsed.errorDescription == #"see x="1""#)
+            #expect(parsed.parameters == ["custom_param": "v"])
+        }
+
+        @Test
         func `a quote or backslash in the realm is escaped and restored`() throws {
             let challenge = IETF.RFC.`6750`.Bearer.Challenge(realm: #"say "hi" \ bye"#)
             let header = challenge.wwwAuthenticateHeaderValue()
