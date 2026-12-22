@@ -1,6 +1,6 @@
 extension IETF.RFC.`6750` {
 
-    @frozen public struct Bearer: Hashable, Sendable {
+    @frozen public struct Bearer: Hashable {
         public let token: String
 
         public init(token: String) throws(Error) {

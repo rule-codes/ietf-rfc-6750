@@ -1,6 +1,6 @@
 extension IETF.RFC.`6750`.Bearer {
 
-    @frozen public enum ErrorCode: String, Hashable, Sendable, CaseIterable {
+    @frozen public enum ErrorCode: String, Hashable, CaseIterable {
         case invalidRequest = "invalid_request"
         case invalidToken = "invalid_token"
         case insufficientScope = "insufficient_scope"

@@ -1,6 +1,6 @@
 extension IETF.RFC.`6750`.Bearer {
 
-    @frozen public struct Challenge: Hashable, Sendable {
+    @frozen public struct Challenge: Hashable {
         public let realm: String?
         public let scope: String?
         public let error: ErrorCode?
@@ -45,7 +45,8 @@ extension IETF.RFC.`6750`.Bearer.Challenge {
         }
 
         for name in parameters.keys.sorted() {
-            components.append("\(name)=\(Self.quoted(parameters[name] ?? ""))")
+            guard let value = parameters[name] else { continue }
+            components.append("\(name)=\(Self.quoted(value))")
         }
 
         return components.isEmpty ? "Bearer" : "Bearer " + components.joined(separator: ", ")

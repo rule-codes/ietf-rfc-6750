@@ -1,6 +1,6 @@
 extension IETF.RFC.`6750`.Bearer {
 
-    @frozen public enum Error: Swift::Error, Sendable, Equatable {
+    @frozen public enum Error: Swift::Error, Equatable {
         case invalidRequest(String)
         case invalidToken(String)
         case insufficientScope(String)
@@ -46,3 +46,5 @@ extension IETF.RFC.`6750`.Bearer.Error: CustomStringConvertible {
         return result
     }
 }
+
+extension IETF.RFC.`6750`.Bearer.Error: Swift.Hashable {}
