@@ -24,6 +24,7 @@ let package = Package(
             url: "https://github.com/rule-codes/standard-library-extensions",
             branch: "main"
         ),
+        .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
     ],
     targets: [
         .target(
@@ -35,6 +36,7 @@ let package = Package(
                     name: "Standard Library Extensions",
                     package: "standard-library-extensions"
                 ),
+                .product(name: "Product Macro", package: "product"),
             ]
         ),
         .testTarget(

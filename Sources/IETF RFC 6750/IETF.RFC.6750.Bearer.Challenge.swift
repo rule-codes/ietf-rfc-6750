@@ -1,25 +1,19 @@
+import Product_Macro
+
 extension IETF.RFC.`6750`.Bearer {
 
+    @Memberwise
     @frozen public struct Challenge: Hashable {
+        @Default(nil)
         public let realm: String?
+        @Default(nil)
         public let scope: String?
+        @Default(nil)
         public let error: ErrorCode?
+        @Default(nil)
         public let errorDescription: String?
+        @Default([:])
         public let parameters: [String: String]
-
-        public init(
-            realm: String? = nil,
-            scope: String? = nil,
-            error: ErrorCode? = nil,
-            errorDescription: String? = nil,
-            parameters: [String: String] = [:]
-        ) {
-            self.realm = realm
-            self.scope = scope
-            self.error = error
-            self.errorDescription = errorDescription
-            self.parameters = parameters
-        }
     }
 }
 
