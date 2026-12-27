@@ -41,12 +41,7 @@ extension IETF.RFC.`6750`.Bearer {
             throw Error.invalidRequest("Authorization header must start with 'Bearer '")
         }
 
-        let tokenString = String(trimmed.dropFirst(7))
-        guard !tokenString.isEmpty else {
-            throw Error.invalidToken("Bearer token cannot be empty")
-        }
-
-        return try IETF.RFC.`6750`.Bearer(token: tokenString)
+        return try IETF.RFC.`6750`.Bearer(token: String(trimmed.dropFirst(7)))
     }
 
     public static func parse(

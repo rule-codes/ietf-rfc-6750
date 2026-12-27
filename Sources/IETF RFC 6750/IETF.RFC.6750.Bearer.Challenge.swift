@@ -38,8 +38,7 @@ extension IETF.RFC.`6750`.Bearer.Challenge {
             components.append("error_description=\(Self.quoted(errorDescription))")
         }
 
-        for name in parameters.keys.sorted() {
-            guard let value = parameters[name] else { continue }
+        for (name, value) in parameters.sorted(by: { $0.key < $1.key }) {
             components.append("\(name)=\(Self.quoted(value))")
         }
 
@@ -57,58 +56,24 @@ extension IETF.RFC.`6750`.Bearer.Challenge {
             )
         }
 
-        let parameters = String(trimmed.dropFirst(6)).trimming(where: { $0.isWhitespace })
+        var rest = trimmed.dropFirst(6)
         var realm: String?
         var scope: String?
         var error: IETF.RFC.`6750`.Bearer.ErrorCode?
         var errorDescription: String?
         var other: [String: String] = [:]
 
-        if !parameters.isEmpty {
-            let pBytes = Array(parameters.utf8)
-            var segStart = 0
-            var components: [String] = []
-            var inQuotes = false
-            var escaped = false
-            for idx in pBytes.indices {
-                let byte = pBytes[idx]
-                if escaped {
-                    escaped = false
-                } else if inQuotes && byte == 0x5C {
-                    escaped = true
-                } else if byte == 0x22 {
-                    inQuotes.toggle()
-                } else if byte == 0x2C && !inQuotes {
-                    components.append(String(decoding: pBytes[segStart..<idx], as: UTF8.self))
-                    segStart = idx &+ 1
-                }
-            }
-            components.append(String(decoding: pBytes[segStart..<pBytes.count], as: UTF8.self))
-
-            for component in components {
-                let trimmedComponent = String(component.trimming(where: { $0.isWhitespace }))
-                if trimmedComponent.lowercased().hasPrefix("realm=") {
-                    realm = extractQuotedValue(from: trimmedComponent, parameter: "realm")
-                } else if trimmedComponent.lowercased().hasPrefix("scope=") {
-                    scope = extractQuotedValue(from: trimmedComponent, parameter: "scope")
-                } else if trimmedComponent.lowercased().hasPrefix("error=") {
-                    if let errorValue = extractQuotedValue(
-                        from: trimmedComponent,
-                        parameter: "error"
-                    ) {
-                        error = IETF.RFC.`6750`.Bearer.ErrorCode(rawValue: errorValue)
-                    }
-                } else if trimmedComponent.lowercased().hasPrefix("error_description=") {
-                    errorDescription = extractQuotedValue(
-                        from: trimmedComponent,
-                        parameter: "error_description"
-                    )
-                } else if let equals = trimmedComponent.firstIndex(of: "=") {
-                    let name = String(trimmedComponent[..<equals]).lowercased()
-                    if let value = extractQuotedValue(from: trimmedComponent, parameter: String(trimmedComponent[..<equals])) {
-                        other[name] = value
-                    }
-                }
+        while !rest.isEmpty {
+            let parameter = Self.parameter(of: &rest).trimming(where: { $0.isWhitespace })
+            guard let equals = parameter.utf8.firstIndex(of: UInt8(ascii: "=")) else { continue }
+            let name = parameter[..<equals].lowercased()
+            let value = Self.unquoted(parameter[parameter.utf8.index(after: equals)...].trimming(where: { $0.isWhitespace }))
+            switch name {
+            case "realm": realm = value
+            case "scope": scope = value
+            case "error": error = IETF.RFC.`6750`.Bearer.ErrorCode(rawValue: value)
+            case "error_description": errorDescription = value
+            default: other[name] = value
             }
         }
 
@@ -121,42 +86,57 @@ extension IETF.RFC.`6750`.Bearer.Challenge {
         )
     }
 
-    private static func extractQuotedValue(
-        from component: String,
-        parameter: String
-    ) -> String? {
-        let prefix = "\(parameter)="
-        guard component.lowercased().hasPrefix(prefix.lowercased()) else { return nil }
-
-        let value = String(component.dropFirst(prefix.count))
-            .trimming(where: { $0.isWhitespace })
-        if value.count >= 2, value.hasPrefix("\"") && value.hasSuffix("\"") {
-            var unescaped = ""
-            var escaped = false
-            for character in value.dropFirst().dropLast() {
-                if !escaped && character == "\\" {
-                    escaped = true
-                } else {
-                    unescaped.append(character)
-                    escaped = false
-                }
+    private static func parameter(of rest: inout Substring) -> Substring {
+        var quoted = false
+        var escaped = false
+        let parameter = rest.utf8.prefix { byte in
+            if escaped {
+                escaped = false
+            } else if quoted, byte == UInt8(ascii: "\\") {
+                escaped = true
+            } else if byte == UInt8(ascii: "\"") {
+                quoted = !quoted
             }
-            return unescaped
+            return quoted || byte != UInt8(ascii: ",")
         }
-        return String(value)
+        rest = Substring(rest.utf8.dropFirst(parameter.count).dropFirst())
+        return Substring(parameter)
+    }
+
+    private static func unquoted(_ value: Substring) -> String {
+        let units = value.utf8
+        guard units.count >= 2, units.first == UInt8(ascii: "\""), units.last == UInt8(ascii: "\"") else { return String(value) }
+        let content = units.dropFirst().dropLast()
+        guard content.contains(UInt8(ascii: "\\")) else { return String(Substring(content)) }
+        var result: [UInt8] = []
+        result.reserveCapacity(content.count)
+        var escaped = false
+        for unit in content {
+            if !escaped, unit == UInt8(ascii: "\\") {
+                escaped = true
+            } else {
+                result.append(unit)
+                escaped = false
+            }
+        }
+        return String(decoding: result, as: UTF8.self)
     }
 }
 
 extension IETF.RFC.`6750`.Bearer.Challenge {
 
     fileprivate static func quoted(_ value: String) -> String {
-        var escaped = "\""
-        for character in value {
-            if character == "\\" || character == "\"" { escaped.append("\\") }
-            escaped.append(character)
+        guard value.utf8.contains(where: isEscaped) else { return "\"\(value)\"" }
+        var result: [UInt8] = []
+        for unit in value.utf8 {
+            if isEscaped(unit) { result.append(UInt8(ascii: "\\")) }
+            result.append(unit)
         }
-        escaped.append("\"")
-        return escaped
+        return "\"\(String(decoding: result, as: UTF8.self))\""
+    }
+
+    private static func isEscaped(_ unit: UInt8) -> Bool {
+        unit == UInt8(ascii: "\"") || unit == UInt8(ascii: "\\")
     }
 }
 
