@@ -12,7 +12,7 @@ extension IETF.RFC.`6750`.Bearer {
         public let error: ErrorCode?
         @Default(nil)
         public let errorDescription: String?
-        @Default([:])
+        @Default([String: String]())
         public let parameters: [String: String]
     }
 }
