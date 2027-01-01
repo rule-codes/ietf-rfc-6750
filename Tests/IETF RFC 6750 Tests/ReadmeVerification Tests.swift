@@ -110,10 +110,6 @@ extension `ReadmeVerification Tests`.`README Verification`.Unit {
         let formParam = bearer.formParameter()
         #expect(formParam.name == "access_token")
         #expect(formParam.value == "test_token")
-
-        let queryParam = bearer.queryParameter()
-        #expect(queryParam.name == "access_token")
-        #expect(queryParam.value == "test_token")
     }
 
     @Test

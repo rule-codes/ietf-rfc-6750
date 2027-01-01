@@ -30,10 +30,6 @@ extension IETF.RFC.`6750`.Bearer {
         return ("access_token", token)
     }
 
-    public func queryParameter() -> (name: String, value: String) {
-        return ("access_token", token)
-    }
-
     public static func parse(from headerValue: String) throws(Error) -> IETF.RFC.`6750`.Bearer {
         let trimmed = String(headerValue.trimming(where: { $0.isWhitespace }))
 

@@ -57,12 +57,5 @@
                 Benchmark.consume(Self.bearer.formParameter())
             }
         }
-
-        @Test
-        func `Bearer.queryParameter() shares the token's string`() {
-            Self.record("IETF.RFC.`6750`.Bearer.queryParameter()", expected: 0) {
-                Benchmark.consume(Self.bearer.queryParameter())
-            }
-        }
     }
 #endif

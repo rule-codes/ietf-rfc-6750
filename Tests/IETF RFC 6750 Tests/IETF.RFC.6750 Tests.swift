@@ -53,14 +53,6 @@ extension `IETF.RFC.6750 Tests`.`RFC 6750 Tests`.Unit {
     }
 
     @Test
-    func `Bearer token query parameter method`() throws {
-        let bearer = try IETF.RFC.`6750`.Bearer(token: "mF_9.B5f-4.1JqM")
-        let queryParam = bearer.queryParameter()
-        #expect(queryParam.name == "access_token")
-        #expect(queryParam.value == "mF_9.B5f-4.1JqM")
-    }
-
-    @Test
     func `Bearer token parsing from Authorization header`() throws {
         let headerValue = "Bearer mF_9.B5f-4.1JqM"
         let bearer = try IETF.RFC.`6750`.Bearer.parse(from: headerValue)
